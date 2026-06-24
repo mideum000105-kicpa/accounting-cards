@@ -3,124 +3,134 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>회계 복습 카드</title>
+<title>MY DECK</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; min-height: 100vh; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0f0d0d; min-height: 100vh; color: #f0e0dc; }
 .app { max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 
 .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
-.header h1 { font-size: 17px; font-weight: 600; color: #1a1a1a; }
-.icon-btn { width: 32px; height: 32px; border: 1px solid #e0e0e0; background: #fff; border-radius: 8px; color: #666; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; }
-.icon-btn:hover { background: #f0f0f0; }
-.icon-btn.del:hover { background: #FCEBEB; color: #A32D2D; border-color: #F09595; }
+.header h1 { font-size: 17px; font-weight: 500; color: #f0e0dc; letter-spacing: 0.06em; }
+.icon-btn { width: 32px; height: 32px; border: 1px solid #2a1c1c; background: transparent; border-radius: 8px; color: #F0997B; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.icon-btn:hover { background: #201618; }
 
-.tab-bar { display: flex; gap: 4px; background: #ebebeb; border-radius: 10px; padding: 4px; margin-bottom: 1.25rem; }
-.tab { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 7px; font-size: 13px; font-weight: 500; color: #666; cursor: pointer; transition: all 0.15s; }
-.tab.active { background: #fff; color: #1a1a1a; border: 0.5px solid #ddd; }
+.tab-bar { display: flex; gap: 3px; background: #171212; border: 1px solid #2a1c1c; border-radius: 10px; padding: 4px; margin-bottom: 1.25rem; }
+.tab { flex: 1; padding: 8px 4px; border: none; background: transparent; border-radius: 7px; font-size: 12px; font-weight: 500; color: #5a3a36; cursor: pointer; transition: all 0.15s; }
+.tab.active { background: #201618; color: #F0997B; border: 1px solid #2a1c1c; }
 
 .section { display: none; }
 .section.active { display: block; }
 
 .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1.25rem; }
-.stat-card { background: #ebebeb; border-radius: 8px; padding: 12px; text-align: center; }
-.stat-num { font-size: 22px; font-weight: 600; color: #1a1a1a; }
-.stat-label { font-size: 11px; color: #888; margin-top: 2px; }
+.stat-card { background: #201618; border-radius: 8px; padding: 12px; text-align: center; }
+.stat-num { font-size: 22px; font-weight: 500; color: #f0e0dc; }
+.stat-num.accent { color: #F0997B; }
+.stat-label { font-size: 11px; color: #7a5a56; margin-top: 2px; }
 
 .cat-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
-.cat-btn { padding: 5px 12px; border-radius: 20px; border: 1px solid #ddd; background: #fff; font-size: 12px; color: #666; cursor: pointer; transition: all 0.15s; }
-.cat-btn.active { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+.cat-btn { padding: 5px 12px; border-radius: 20px; border: 1px solid #2a1c1c; background: transparent; font-size: 12px; color: #7a5a56; cursor: pointer; transition: all 0.15s; }
+.cat-btn.active { background: #2e1c1a; color: #F0997B; border-color: #F0997B; }
 
-.prog-bar { height: 3px; background: #e0e0e0; border-radius: 2px; margin-bottom: 1rem; }
-.prog-fill { height: 100%; background: #7F77DD; border-radius: 2px; transition: width 0.3s; }
+.prog-bar { height: 2px; background: #2a1c1c; border-radius: 2px; margin-bottom: 1rem; }
+.prog-fill { height: 100%; background: #F0997B; border-radius: 2px; transition: width 0.3s; }
 
 .rc-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; display: inline-block; margin-bottom: 1rem; }
-.cat-audit   { background: #EEEDFE; color: #534AB7; }
-.cat-finance { background: #E6F1FB; color: #185FA5; }
-.cat-tax     { background: #FAEEDA; color: #854F0B; }
-.cat-memo    { background: #EAF3DE; color: #3B6D11; }
+.cat-audit   { background: #2e1c1a; color: #F0997B; }
+.cat-finance { background: #1a2028; color: #85B7EB; }
+.cat-tax     { background: #201e12; color: #EF9F27; }
+.cat-memo    { background: #1a2520; color: #5DCAA5; }
 
-.review-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 14px; padding: 1.75rem; margin-bottom: 1rem; min-height: 200px; }
-.rc-title { font-size: 17px; font-weight: 600; color: #1a1a1a; margin-bottom: 0.75rem; line-height: 1.45; }
-.rc-body  { font-size: 14px; color: #555; line-height: 1.8; white-space: pre-wrap; }
-.rc-shared-badge { font-size: 11px; color: #999; margin-top: 1rem; }
+.review-card { background: #171212; border: 1px solid #2a1c1c; border-radius: 14px; padding: 1.75rem; margin-bottom: 1rem; min-height: 200px; }
+.rc-title { font-size: 16px; font-weight: 500; color: #f0e0dc; margin-bottom: 0.75rem; line-height: 1.5; }
+.rc-body  { font-size: 14px; color: #c4a09a; line-height: 1.8; white-space: pre-wrap; }
+.rc-source { font-size: 11px; color: #5a3a36; margin-top: 1rem; }
 
 .card-nav { display: flex; align-items: center; gap: 8px; }
-.nav-btn { flex: 1; padding: 10px; border: 1px solid #e0e0e0; background: #fff; border-radius: 8px; font-size: 13px; color: #666; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.15s; }
-.nav-btn:hover { background: #f5f5f5; }
-.nav-btn:disabled { opacity: 0.3; cursor: default; }
-.card-count { font-size: 13px; color: #888; min-width: 56px; text-align: center; }
+.nav-btn { flex: 1; padding: 10px; border: 1px solid #2a1c1c; background: transparent; border-radius: 8px; font-size: 13px; color: #7a5a56; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.15s; }
+.nav-btn:hover { background: #201618; color: #F0997B; }
+.nav-btn:disabled { opacity: 0.25; cursor: default; }
+.nav-btn:disabled:hover { background: transparent; color: #7a5a56; }
+.card-count { font-size: 13px; color: #7a5a56; min-width: 56px; text-align: center; }
 
-.empty-state { text-align: center; padding: 3rem 1rem; color: #aaa; font-size: 14px; }
+.empty-state { text-align: center; padding: 3rem 1rem; color: #5a3a36; font-size: 14px; }
 
-.form-card { background: #fff; border: 1px solid #e8e8e8; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
-.form-card h2 { font-size: 15px; font-weight: 600; color: #1a1a1a; margin-bottom: 1rem; }
+.form-card { background: #171212; border: 1px solid #2a1c1c; border-radius: 14px; padding: 1.25rem; margin-bottom: 1rem; }
+.form-card h2 { font-size: 15px; font-weight: 500; color: #f0e0dc; margin-bottom: 1rem; }
 .form-row { margin-bottom: 12px; }
-.form-row label { display: block; font-size: 12px; color: #888; margin-bottom: 5px; }
+.form-row label { display: block; font-size: 12px; color: #7a5a56; margin-bottom: 5px; }
 .form-row input, .form-row textarea, .form-row select {
-  width: 100%; padding: 9px 11px; border: 1px solid #e0e0e0;
-  border-radius: 8px; font-size: 14px; font-family: inherit;
-  background: #fafafa; color: #1a1a1a; resize: vertical;
+  width: 100%; padding: 9px 11px;
+  border: 1px solid #2a1c1c; border-radius: 8px;
+  font-size: 14px; font-family: inherit;
+  background: #201618; color: #f0e0dc; resize: vertical;
 }
 .form-row textarea { min-height: 130px; line-height: 1.7; }
-.form-row input:focus, .form-row textarea:focus, .form-row select:focus { outline: none; border-color: #7F77DD; background: #fff; }
+.form-row input::placeholder, .form-row textarea::placeholder { color: #5a3a36; }
+.form-row input:focus, .form-row textarea:focus, .form-row select:focus { outline: none; border-color: #F0997B; }
+.form-row select option { background: #201618; }
 
-.mode-toggle { display: flex; gap: 8px; margin-bottom: 1rem; }
-.mode-btn { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #e0e0e0; background: #fff; font-size: 13px; color: #666; cursor: pointer; font-weight: 500; transition: all 0.15s; }
-.mode-btn.active { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+.mode-toggle { display: flex; gap: 8px; }
+.mode-btn { flex: 1; padding: 9px; border-radius: 8px; border: 1px solid #2a1c1c; background: transparent; font-size: 13px; color: #7a5a56; cursor: pointer; font-weight: 500; transition: all 0.15s; }
+.mode-btn.active { background: #2e1c1a; color: #F0997B; border-color: #F0997B; }
 
-.btn-primary { width: 100%; padding: 11px; background: #534AB7; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
+.btn-primary { width: 100%; padding: 11px; background: #F0997B; color: #171212; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: opacity 0.15s; }
 .btn-primary:hover { opacity: 0.88; }
-.btn-primary:disabled { opacity: 0.5; cursor: default; }
+.btn-primary:disabled { opacity: 0.4; cursor: default; }
 
 .card-list { display: flex; flex-direction: column; gap: 8px; }
-.card-item { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 1rem 1.25rem; }
+.card-item { background: #171212; border: 1px solid #2a1c1c; border-radius: 12px; padding: 1rem 1.25rem; }
 .ci-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-.ci-title { font-size: 14px; font-weight: 600; color: #1a1a1a; margin-bottom: 4px; }
-.ci-body { font-size: 12px; color: #888; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.ci-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.ci-title { font-size: 14px; font-weight: 500; color: #f0e0dc; margin-bottom: 4px; }
+.ci-body { font-size: 12px; color: #7a5a56; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.section-label { font-size: 11px; font-weight: 500; color: #5a3a36; letter-spacing: 0.08em; margin: 1rem 0 0.5rem; text-transform: uppercase; }
 
-.edit-panel { background: #f8f8f8; border: 1px solid #e8e8e8; border-radius: 10px; padding: 1rem; margin-top: 10px; }
-.edit-panel input, .edit-panel textarea, .edit-panel select {
-  width: 100%; padding: 8px 10px; border: 1px solid #e0e0e0;
-  border-radius: 7px; font-size: 13px; font-family: inherit;
-  background: #fff; color: #1a1a1a; resize: vertical; margin-bottom: 8px;
-}
-.edit-panel textarea { min-height: 80px; line-height: 1.6; }
-.edit-actions { display: flex; gap: 8px; }
-.btn-save   { flex: 1; padding: 8px; background: #534AB7; color: #fff; border: none; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; }
-.btn-cancel { flex: 1; padding: 8px; border: 1px solid #e0e0e0; background: transparent; color: #666; border-radius: 7px; font-size: 13px; cursor: pointer; }
+/* PDF 업로드 */
+.pdf-upload-area { border: 1px dashed #F0997B; border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.15s; background: #1a1010; margin-bottom: 1rem; }
+.pdf-upload-area:hover, .pdf-upload-area.drag { background: #201618; }
+.pdf-icon { font-size: 32px; margin-bottom: 0.5rem; }
+.pdf-upload-area p { font-size: 14px; color: #F0997B; font-weight: 500; margin-bottom: 4px; }
+.pdf-upload-area span { font-size: 12px; color: #7a5a56; }
+#pdf-input { display: none; }
 
-.shared-label { font-size: 11px; color: #7F77DD; font-weight: 500; margin-left: 4px; }
+.generating-state { background: #171212; border: 1px solid #2a1c1c; border-radius: 14px; padding: 2rem; text-align: center; margin-bottom: 1rem; }
+.spinner { width: 28px; height: 28px; border: 2px solid #2a1c1c; border-top-color: #F0997B; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-.loading { text-align: center; padding: 2rem; color: #aaa; font-size: 14px; }
+.generated-cards { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+.gen-card { background: #171212; border: 1px solid #2a1c1c; border-radius: 10px; padding: 1rem 1.25rem; }
+.gen-card-title { font-size: 14px; font-weight: 500; color: #f0e0dc; margin-bottom: 4px; }
+.gen-card-body { font-size: 13px; color: #c4a09a; line-height: 1.7; white-space: pre-wrap; }
 
-.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: #3C3489; color: #fff; padding: 10px 20px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 100; white-space: nowrap; }
+.gen-actions { display: flex; gap: 8px; }
+.btn-secondary { flex: 1; padding: 10px; border: 1px solid #2a1c1c; background: transparent; border-radius: 8px; font-size: 13px; color: #7a5a56; cursor: pointer; }
+.btn-secondary:hover { background: #201618; color: #f0e0dc; }
+
+.toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); background: #F0997B; color: #171212; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 500; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 100; white-space: nowrap; }
 .toast.show { opacity: 1; }
-
-.section-label { font-size: 12px; font-weight: 600; color: #aaa; letter-spacing: 0.05em; margin: 1rem 0 0.5rem; text-transform: uppercase; }
+.loading { text-align: center; padding: 2rem; color: #5a3a36; font-size: 14px; }
 </style>
 </head>
 <body>
 <div class="app">
   <div class="header">
-    <h1>📋 회계 복습 카드</h1>
-    <button class="icon-btn" onclick="shuffleDeck()" title="셔플">🔀</button>
+    <h1>MY DECK</h1>
+    <button class="icon-btn" onclick="shuffleDeck()" title="셔플">⇄</button>
   </div>
 
   <div class="tab-bar">
-    <button class="tab active" onclick="showTab('review')">복습</button>
-    <button class="tab" onclick="showTab('add')">카드 추가</button>
-    <button class="tab" onclick="showTab('manage')">전체 관리</button>
+    <button class="tab active" onclick="showTab('review')">Today</button>
+    <button class="tab" onclick="showTab('add')">Add</button>
+    <button class="tab" onclick="showTab('pdf')">PDF</button>
+    <button class="tab" onclick="showTab('manage')">Archive</button>
   </div>
 
-  <!-- 복습 -->
+  <!-- Today (복습) -->
   <div class="section active" id="sec-review">
     <div class="stats-row">
-      <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">전체 카드</div></div>
-      <div class="stat-card"><div class="stat-num" id="stat-set">0</div><div class="stat-label">오늘의 세트</div></div>
-      <div class="stat-card"><div class="stat-num" id="stat-done">0</div><div class="stat-label">확인 완료</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">total</div></div>
+      <div class="stat-card"><div class="stat-num accent" id="stat-set">0</div><div class="stat-label">today</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-done">0</div><div class="stat-label">done</div></div>
     </div>
     <div class="cat-filter">
       <button class="cat-btn active" onclick="setCat('all',this)">전체</button>
@@ -130,31 +140,31 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
       <button class="cat-btn" onclick="setCat('memo',this)">실무 메모</button>
     </div>
     <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
-    <div id="empty-review" class="empty-state" style="display:none">카드가 없어요. 카드 추가 탭에서 만들어보세요!</div>
+    <div id="empty-review" class="empty-state" style="display:none">카드가 없어요. Add 탭에서 만들어보세요!</div>
     <div id="card-area">
-      <div class="review-card" id="review-card">
+      <div class="review-card">
         <span class="rc-badge" id="rc-badge"></span>
         <div class="rc-title" id="rc-title"></div>
         <div class="rc-body"  id="rc-body"></div>
-        <div class="rc-shared-badge" id="rc-shared"></div>
+        <div class="rc-source" id="rc-source"></div>
       </div>
       <div class="card-nav">
-        <button class="nav-btn" id="btn-prev" onclick="prevCard()">← 이전</button>
+        <button class="nav-btn" id="btn-prev" onclick="prevCard()">← prev</button>
         <span class="card-count" id="card-count">1 / 1</span>
-        <button class="nav-btn" id="btn-next" onclick="nextCard()">다음 →</button>
+        <button class="nav-btn" id="btn-next" onclick="nextCard()">next →</button>
       </div>
     </div>
   </div>
 
-  <!-- 추가 -->
+  <!-- Add -->
   <div class="section" id="sec-add">
     <div class="form-card">
       <h2>새 카드 추가</h2>
       <div class="form-row">
         <label>저장 위치</label>
         <div class="mode-toggle">
-          <button class="mode-btn active" id="mode-shared" onclick="setMode('shared')">🌐 공용 (모두에게 공유)</button>
-          <button class="mode-btn" id="mode-personal" onclick="setMode('personal')">🔒 개인 (내 기기에만)</button>
+          <button class="mode-btn active" id="mode-shared" onclick="setMode('shared')">🌐 공용</button>
+          <button class="mode-btn" id="mode-personal" onclick="setMode('personal')">🔒 개인</button>
         </div>
       </div>
       <div class="form-row">
@@ -174,11 +184,45 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
         <label>내용</label>
         <textarea id="new-body" placeholder="기억할 내용, 기준서 핵심 요약, 실무 노트 등을 자유롭게 작성하세요."></textarea>
       </div>
-      <button class="btn-primary" id="btn-add" onclick="addCard()">카드 추가하기</button>
+      <button class="btn-primary" id="btn-add" onclick="addCard()">추가하기</button>
     </div>
   </div>
 
-  <!-- 관리 -->
+  <!-- PDF -->
+  <div class="section" id="sec-pdf">
+    <div class="form-card">
+      <h2>PDF로 카드 자동 생성</h2>
+      <p style="font-size:13px;color:#7a5a56;margin-bottom:1rem;">PDF를 업로드하면 AI가 내용을 분석해서 복습 카드를 자동으로 만들어드려요.</p>
+      <div class="pdf-upload-area" id="pdf-drop"
+           onclick="document.getElementById('pdf-input').click()"
+           ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+        <div class="pdf-icon">📄</div>
+        <p>클릭하거나 PDF를 드래그하세요</p>
+        <span>최대 10MB · PDF 파일만 가능</span>
+      </div>
+      <input type="file" id="pdf-input" accept=".pdf" onchange="handlePDF(this.files[0])">
+    </div>
+    <div id="generating-area" style="display:none">
+      <div class="generating-state">
+        <div class="spinner"></div>
+        <p style="font-size:14px;color:#F0997B;font-weight:500;" id="gen-status">PDF 분석 중...</p>
+        <p style="font-size:12px;color:#5a3a36;margin-top:4px;">잠시만 기다려주세요</p>
+      </div>
+    </div>
+    <div id="preview-area" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+        <p style="font-size:14px;font-weight:500;color:#f0e0dc;">생성된 카드 미리보기</p>
+        <span style="font-size:12px;color:#7a5a56;" id="gen-count"></span>
+      </div>
+      <div class="generated-cards" id="gen-cards-list"></div>
+      <div class="gen-actions">
+        <button class="btn-secondary" onclick="resetPDF()">다시 업로드</button>
+        <button class="btn-primary" style="flex:2" onclick="saveAllGenerated()">모두 공용으로 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive (전체 목록) -->
   <div class="section" id="sec-manage">
     <div class="cat-filter">
       <button class="cat-btn active" onclick="setManageCat('all',this)">전체</button>
@@ -190,262 +234,235 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
     <div id="card-list"><div class="loading">불러오는 중...</div></div>
   </div>
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
-// ── Supabase 설정 ──────────────────────────────────────────
 const SUPABASE_URL = 'https://svovyncsxmhklktnuvlh.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN2b3Z5bmNzeG1oa2xrdG51dmxoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxOTg4MDUsImV4cCI6MjA5Nzc3NDgwNX0.z0dsAQ0FUQHQho-epugqLLYOlbx3EHp-Ea6eDWoPAcM';
+const CLAUDE_KEY = 'PASTE_YOUR_CLAUDE_API_KEY_HERE';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const LOCAL_KEY = 'acct_personal_cards';
-
-// ── 상수 ──────────────────────────────────────────────────
 const CAT_LABEL = {audit:'회계감사',finance:'재무회계',tax:'세법',memo:'실무 메모'};
 const CAT_CLS   = {audit:'cat-audit',finance:'cat-finance',tax:'cat-tax',memo:'cat-memo'};
 
-// ── 상태 ──────────────────────────────────────────────────
-let sharedCards = [], personalCards = [], deck = [];
-let idx = 0, done = 0, reviewCat = 'all', manageCat = 'all', addMode = 'shared';
+let sharedCards=[], deck=[], idx=0, done=0, reviewCat='all', manageCat='all', addMode='shared', generatedCards=[];
 
-// ── 로컬 카드 ─────────────────────────────────────────────
-function loadLocal() {
-  try { return JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]'); } catch(e){ return []; }
-}
-function saveLocal(arr) {
-  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(arr)); } catch(e){} 
-}
+function loadLocal(){ try{return JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]');}catch(e){return[];} }
+function saveLocal(a){ try{localStorage.setItem(LOCAL_KEY,JSON.stringify(a));}catch(e){} }
 
-// ── Supabase: 공용 카드 가져오기 ─────────────────────────
-async function fetchShared() {
-  const { data, error } = await sb.from('shared_cards').select('*').order('created_at', {ascending:false});
-  if (error) { console.error(error); return []; }
-  return (data||[]).map(c=>({...c, _shared:true}));
+async function fetchShared(){
+  const{data,error}=await sb.from('shared_cards').select('*').order('created_at',{ascending:false});
+  if(error){console.error(error);return[];}
+  return(data||[]).map(c=>({...c,_shared:true}));
 }
 
-// ── 전체 카드 합치기 ──────────────────────────────────────
-function allCards() {
-  const personal = loadLocal().map(c=>({...c, _shared:false}));
-  return [...sharedCards, ...personal];
-}
+function allCards(){ return [...sharedCards,...loadLocal().map(c=>({...c,_shared:false}))]; }
+function getFiltered(cat,cards){ return cat==='all'?[...cards]:cards.filter(c=>c.cat===cat); }
 
-function getFiltered(cat, cards) {
-  return cat==='all' ? [...cards] : cards.filter(c=>c.cat===cat);
-}
-
-// ── 탭 전환 ───────────────────────────────────────────────
-function showTab(t) {
-  ['review','add','manage'].forEach((s,i)=>{
-    document.getElementById('sec-'+s).classList.toggle('active', s===t);
-    document.querySelectorAll('.tab')[i].classList.toggle('active', s===t);
+function showTab(t){
+  ['review','add','pdf','manage'].forEach((s,i)=>{
+    document.getElementById('sec-'+s).classList.toggle('active',s===t);
+    document.querySelectorAll('.tab')[i].classList.toggle('active',s===t);
   });
   if(t==='manage') renderManage();
   if(t==='review') initDeck();
 }
 
-// ── 추가 모드 ─────────────────────────────────────────────
-function setMode(m) {
-  addMode = m;
-  document.getElementById('mode-shared').classList.toggle('active', m==='shared');
-  document.getElementById('mode-personal').classList.toggle('active', m==='personal');
+function setMode(m){
+  addMode=m;
+  document.getElementById('mode-shared').classList.toggle('active',m==='shared');
+  document.getElementById('mode-personal').classList.toggle('active',m==='personal');
 }
 
-// ── 카테고리 필터 (복습) ──────────────────────────────────
-function setCat(cat, btn) {
-  reviewCat = cat;
+function setCat(cat,btn){
+  reviewCat=cat;
   document.querySelectorAll('#sec-review .cat-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   initDeck();
 }
 
-function setManageCat(cat, btn) {
-  manageCat = cat;
+function setManageCat(cat,btn){
+  manageCat=cat;
   document.querySelectorAll('#sec-manage .cat-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   renderManage();
 }
 
-// ── 덱 초기화 ─────────────────────────────────────────────
-function initDeck() {
-  const all = allCards();
-  deck = getFiltered(reviewCat, all).sort(()=>Math.random()-0.5);
-  idx = 0; done = 0;
-  updateStats(all.length);
-  renderCard();
+function initDeck(){
+  deck=getFiltered(reviewCat,allCards()).sort(()=>Math.random()-0.5);
+  idx=0; done=0; updateStats(); renderCard();
 }
 
-function shuffleDeck() {
-  deck.sort(()=>Math.random()-0.5);
-  idx = 0; done = 0;
-  renderCard(); updateStats(allCards().length);
-  toast('카드를 섞었어요!');
+function shuffleDeck(){
+  deck.sort(()=>Math.random()-0.5); idx=0; done=0;
+  renderCard(); updateStats(); toast('카드를 섞었어요!');
 }
 
-// ── 카드 렌더 ─────────────────────────────────────────────
-function renderCard() {
-  const empty = document.getElementById('empty-review');
-  const area  = document.getElementById('card-area');
-  if (!deck.length) { empty.style.display='block'; area.style.display='none'; return; }
+function renderCard(){
+  const empty=document.getElementById('empty-review');
+  const area=document.getElementById('card-area');
+  if(!deck.length){empty.style.display='block';area.style.display='none';return;}
   empty.style.display='none'; area.style.display='block';
-
-  const c = deck[idx];
-  const badge = document.getElementById('rc-badge');
-  badge.textContent = CAT_LABEL[c.cat]||c.cat;
-  badge.className   = 'rc-badge '+(CAT_CLS[c.cat]||'cat-audit');
-  document.getElementById('rc-title').textContent = c.title;
-  document.getElementById('rc-body').textContent  = c.body;
-  document.getElementById('rc-shared').textContent = c._shared ? '🌐 공용 카드' : '🔒 내 카드';
-  document.getElementById('card-count').textContent = (idx+1)+' / '+deck.length;
-  document.getElementById('btn-prev').disabled = idx===0;
-  document.getElementById('btn-next').disabled = idx===deck.length-1;
-  const pct = deck.length>1 ? Math.round(idx/(deck.length-1)*100) : 100;
-  document.getElementById('prog-fill').style.width = pct+'%';
+  const c=deck[idx];
+  const badge=document.getElementById('rc-badge');
+  badge.textContent=CAT_LABEL[c.cat]||c.cat;
+  badge.className='rc-badge '+(CAT_CLS[c.cat]||'cat-audit');
+  document.getElementById('rc-title').textContent=c.title;
+  document.getElementById('rc-body').textContent=c.body;
+  document.getElementById('rc-source').textContent=c._shared?'🌐 shared':'🔒 personal';
+  document.getElementById('card-count').textContent=(idx+1)+' / '+deck.length;
+  document.getElementById('btn-prev').disabled=idx===0;
+  document.getElementById('btn-next').disabled=idx===deck.length-1;
+  const pct=deck.length>1?Math.round(idx/(deck.length-1)*100):100;
+  document.getElementById('prog-fill').style.width=pct+'%';
 }
 
-function prevCard() { if(idx>0){idx--;renderCard();} }
-function nextCard() {
-  if(idx<deck.length-1){
-    done=Math.min(done+1,deck.length);
-    idx++; renderCard(); updateStats(allCards().length);
-  }
+function prevCard(){if(idx>0){idx--;renderCard();}}
+function nextCard(){if(idx<deck.length-1){done=Math.min(done+1,deck.length);idx++;renderCard();updateStats();}}
+function updateStats(){
+  const all=allCards();
+  document.getElementById('stat-total').textContent=all.length;
+  document.getElementById('stat-set').textContent=deck.length;
+  document.getElementById('stat-done').textContent=done;
 }
 
-function updateStats(total) {
-  document.getElementById('stat-total').textContent = total ?? allCards().length;
-  document.getElementById('stat-set').textContent   = deck.length;
-  document.getElementById('stat-done').textContent  = done;
-}
-
-// ── 카드 추가 ─────────────────────────────────────────────
-async function addCard() {
-  const title = document.getElementById('new-title').value.trim();
-  const body  = document.getElementById('new-body').value.trim();
-  const cat   = document.getElementById('new-cat').value;
-  if(!title||!body){ toast('제목과 내용을 모두 입력해주세요'); return; }
-
-  const btn = document.getElementById('btn-add');
-  btn.disabled = true; btn.textContent = '저장 중...';
-
-  if(addMode==='shared') {
-    const {error} = await sb.from('shared_cards').insert({cat,title,body});
-    if(error){ toast('저장 실패: '+error.message); btn.disabled=false; btn.textContent='카드 추가하기'; return; }
-    sharedCards = await fetchShared();
+async function addCard(){
+  const title=document.getElementById('new-title').value.trim();
+  const body=document.getElementById('new-body').value.trim();
+  const cat=document.getElementById('new-cat').value;
+  if(!title||!body){toast('제목과 내용을 모두 입력해주세요');return;}
+  const btn=document.getElementById('btn-add');
+  btn.disabled=true; btn.textContent='저장 중...';
+  if(addMode==='shared'){
+    const{error}=await sb.from('shared_cards').insert({cat,title,body});
+    if(error){toast('저장 실패');btn.disabled=false;btn.textContent='추가하기';return;}
+    sharedCards=await fetchShared();
     toast('공용 카드로 추가했어요! 🌐');
   } else {
-    const personal = loadLocal();
-    personal.push({id:'p_'+Date.now(), cat, title, body});
-    saveLocal(personal);
+    const p=loadLocal(); p.push({id:'p_'+Date.now(),cat,title,body}); saveLocal(p);
     toast('개인 카드로 추가했어요! 🔒');
   }
-
   document.getElementById('new-title').value='';
   document.getElementById('new-body').value='';
-  btn.disabled=false; btn.textContent='카드 추가하기';
+  btn.disabled=false; btn.textContent='추가하기';
   updateStats();
 }
 
-// ── 관리 탭 렌더 ─────────────────────────────────────────
-function renderManage() {
-  const list = document.getElementById('card-list');
-  const personal = loadLocal().map(c=>({...c,_shared:false}));
-  const all = [...sharedCards, ...personal];
-  const items = getFiltered(manageCat, all);
-
-  if(!items.length){ list.innerHTML='<div class="empty-state">카드가 없어요</div>'; return; }
-
-  const sharedItems   = items.filter(c=>c._shared);
-  const personalItems = items.filter(c=>!c._shared);
-
-  let html = '';
-  if(sharedItems.length) {
-    html += '<div class="section-label">🌐 공용 카드</div>';
-    html += sharedItems.map(c=>cardItemHTML(c)).join('');
-  }
-  if(personalItems.length) {
-    html += '<div class="section-label">🔒 내 카드</div>';
-    html += personalItems.map(c=>cardItemHTML(c)).join('');
-  }
-  list.innerHTML = '<div class="card-list">'+html+'</div>';
+function renderManage(){
+  const list=document.getElementById('card-list');
+  const personal=loadLocal().map(c=>({...c,_shared:false}));
+  const all=[...sharedCards,...personal];
+  const items=getFiltered(manageCat,all);
+  if(!items.length){list.innerHTML='<div class="empty-state">카드가 없어요</div>';return;}
+  const shared=items.filter(c=>c._shared);
+  const priv=items.filter(c=>!c._shared);
+  let html='<div class="card-list">';
+  if(shared.length){ html+='<div class="section-label">🌐 shared</div>'+shared.map(c=>cardItemHTML(c)).join(''); }
+  if(priv.length){   html+='<div class="section-label">🔒 personal</div>'+priv.map(c=>cardItemHTML(c)).join(''); }
+  html+='</div>';
+  list.innerHTML=html;
 }
 
-function cardItemHTML(c) {
-  const eid = String(c.id).replace(/[^a-zA-Z0-9_]/g,'_');
-  return `
-    <div class="card-item" id="ci-${eid}">
-      <div class="ci-header">
-        <div>
-          <span class="rc-badge ${CAT_CLS[c.cat]||'cat-audit'}" style="font-size:11px;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:5px">${CAT_LABEL[c.cat]||c.cat}</span>
-          ${c._shared ? '<span class="shared-label">공용</span>' : ''}
-          <div class="ci-title">${esc(c.title)}</div>
-        </div>
-        <div class="ci-actions">
-          <button class="icon-btn" onclick="toggleEdit('${eid}')" title="수정">✏️</button>
-          <button class="icon-btn del" onclick="deleteCard('${c.id}',${c._shared})" title="삭제">🗑</button>
-        </div>
+function cardItemHTML(c){
+  return`<div class="card-item">
+    <div class="ci-header">
+      <div>
+        <span class="rc-badge ${CAT_CLS[c.cat]||'cat-audit'}" style="font-size:11px;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:5px">${CAT_LABEL[c.cat]||c.cat}</span>
+        <div class="ci-title">${esc(c.title)}</div>
       </div>
-      <div class="ci-body">${esc(c.body)}</div>
-      <div id="ep-${eid}" style="display:none">
-        <div class="edit-panel">
-          <select id="ecat-${eid}">${Object.entries(CAT_LABEL).map(([k,v])=>`<option value="${k}"${c.cat===k?' selected':''}>${v}</option>`).join('')}</select>
-          <input type="text" id="etitle-${eid}" value="${esc(c.title)}">
-          <textarea id="ebody-${eid}">${esc(c.body)}</textarea>
-          <div class="edit-actions">
-            <button class="btn-save" onclick="saveEdit('${c.id}','${eid}',${c._shared})">저장</button>
-            <button class="btn-cancel" onclick="toggleEdit('${eid}')">취소</button>
-          </div>
-        </div>
-      </div>
-    </div>`;
+    </div>
+    <div class="ci-body">${esc(c.body)}</div>
+  </div>`;
 }
 
-function toggleEdit(eid) {
-  const ep = document.getElementById('ep-'+eid);
-  ep.style.display = ep.style.display==='none' ? 'block' : 'none';
-}
+function onDragOver(e){ e.preventDefault(); document.getElementById('pdf-drop').classList.add('drag'); }
+function onDragLeave(){ document.getElementById('pdf-drop').classList.remove('drag'); }
+function onDrop(e){ e.preventDefault(); document.getElementById('pdf-drop').classList.remove('drag'); const f=e.dataTransfer.files[0]; if(f&&f.type==='application/pdf') handlePDF(f); else toast('PDF 파일만 가능해요'); }
 
-async function saveEdit(id, eid, isShared) {
-  const cat   = document.getElementById('ecat-'+eid).value;
-  const title = document.getElementById('etitle-'+eid).value.trim();
-  const body  = document.getElementById('ebody-'+eid).value.trim();
-  if(!title||!body){ toast('제목과 내용을 입력해주세요'); return; }
+async function handlePDF(file){
+  if(!file) return;
+  if(file.size>10*1024*1024){toast('파일이 너무 커요 (최대 10MB)');return;}
+  document.getElementById('pdf-drop').closest('.form-card').style.display='none';
+  document.getElementById('generating-area').style.display='block';
+  document.getElementById('gen-status').textContent='PDF 읽는 중...';
+  try {
+    const base64=await fileToBase64(file);
+    document.getElementById('gen-status').textContent='AI가 카드 생성 중...';
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':CLAUDE_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:4000,
+        messages:[{role:'user',content:[
+          {type:'document',source:{type:'base64',media_type:'application/pdf',data:base64}},
+          {type:'text',text:`이 PDF는 회계 관련 학습 자료입니다. 내용을 분석하여 복습용 낱말카드를 JSON 배열로 생성해주세요.
 
-  if(isShared) {
-    const {error} = await sb.from('shared_cards').update({cat,title,body}).eq('id', id);
-    if(error){ toast('수정 실패: '+error.message); return; }
-    sharedCards = await fetchShared();
-  } else {
-    const personal = loadLocal().map(c=>c.id===id ? {...c,cat,title,body} : c);
-    saveLocal(personal);
+규칙:
+- 핵심 개념, 기준서 조항, 중요 원칙 위주로 카드 생성
+- 내용 분량에 맞게 적절한 수량 생성 (보통 5~15개)
+- 각 카드는 독립적으로 이해 가능해야 함
+- cat은 audit(회계감사), finance(재무회계), tax(세법), memo(실무메모) 중 하나
+
+반드시 아래 JSON 형식만 출력하세요. 다른 설명 없이 JSON만:
+[{"cat":"audit","title":"카드 제목","body":"카드 내용"},...]`}
+        ]}]
+      })
+    });
+    if(!res.ok){const e=await res.json();throw new Error(e.error?.message||'API 오류');}
+    const data=await res.json();
+    const text=data.content.map(b=>b.text||'').join('');
+    generatedCards=JSON.parse(text.replace(/```json|```/g,'').trim());
+    document.getElementById('generating-area').style.display='none';
+    renderGeneratedCards();
+  } catch(e){
+    document.getElementById('generating-area').style.display='none';
+    document.getElementById('pdf-drop').closest('.form-card').style.display='block';
+    toast('오류: '+e.message);
   }
-  renderManage(); toast('수정했어요!');
 }
 
-async function deleteCard(id, isShared) {
-  if(!confirm('이 카드를 삭제할까요?')) return;
-  if(isShared) {
-    const {error} = await sb.from('shared_cards').delete().eq('id', id);
-    if(error){ toast('삭제 실패: '+error.message); return; }
-    sharedCards = await fetchShared();
-  } else {
-    saveLocal(loadLocal().filter(c=>c.id!==id));
-  }
-  renderManage(); updateStats(); toast('삭제했어요');
+function fileToBase64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result.split(',')[1]);
+    r.onerror=()=>rej(new Error('파일 읽기 실패'));
+    r.readAsDataURL(file);
+  });
+}
+
+function renderGeneratedCards(){
+  document.getElementById('gen-count').textContent=generatedCards.length+'개 생성됨';
+  document.getElementById('gen-cards-list').innerHTML=generatedCards.map(c=>`
+    <div class="gen-card">
+      <span class="rc-badge ${CAT_CLS[c.cat]||'cat-audit'}" style="font-size:11px;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:6px">${CAT_LABEL[c.cat]||c.cat}</span>
+      <div class="gen-card-title">${esc(c.title)}</div>
+      <div class="gen-card-body">${esc(c.body)}</div>
+    </div>`).join('');
+  document.getElementById('preview-area').style.display='block';
+}
+
+async function saveAllGenerated(){
+  const btn=document.querySelector('#preview-area .btn-primary');
+  btn.disabled=true; btn.textContent='저장 중...';
+  const{error}=await sb.from('shared_cards').insert(generatedCards.map(c=>({cat:c.cat,title:c.title,body:c.body})));
+  if(error){toast('저장 실패: '+error.message);btn.disabled=false;btn.textContent='모두 공용으로 저장';return;}
+  sharedCards=await fetchShared();
+  toast(generatedCards.length+'개 저장됐어요! 🎉');
+  resetPDF(); updateStats();
+}
+
+function resetPDF(){
+  generatedCards=[];
+  document.getElementById('pdf-input').value='';
+  document.getElementById('preview-area').style.display='none';
+  document.getElementById('generating-area').style.display='none';
+  document.getElementById('pdf-drop').closest('.form-card').style.display='block';
 }
 
 function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function toast(msg) {
-  const t=document.getElementById('toast');
-  t.textContent=msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'),2500);
-}
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
 
-// ── 초기화 ────────────────────────────────────────────────
-(async () => {
-  sharedCards = await fetchShared();
-  personalCards = loadLocal();
-  initDeck();
-  updateStats();
-})();
+(async()=>{ sharedCards=await fetchShared(); initDeck(); updateStats(); })();
 </script>
 </body>
 </html>
